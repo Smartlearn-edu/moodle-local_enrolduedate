@@ -326,6 +326,20 @@ class mod_form_helper {
                 $mform->getElement($elementname)->setValue($value);
             }
         }
+
+        // Grouped elements (open, due, cutoff) hold their child inputs inside the group object.
+        foreach (['enrolduedate_open', 'enrolduedate_due', 'enrolduedate_cutoff'] as $groupname) {
+            if (!$mform->elementExists($groupname)) {
+                continue;
+            }
+            $group = $mform->getElement($groupname);
+            foreach ($group->getElements() as $child) {
+                $childname = $child->getName();
+                if (array_key_exists($childname, $values)) {
+                    $child->setValue($values[$childname]);
+                }
+            }
+        }
     }
 
     /**
