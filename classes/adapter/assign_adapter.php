@@ -316,13 +316,14 @@ class assign_adapter implements activity_adapter {
     /**
      * Deletes a plugin-generated user override from {assign_overrides}.
      *
-     * Uses Moodle core assign::delete_override() so override rows, caches,
+     * Uses Moodle core \mod_assign\override_manager::delete_overrides_by_id() (Moodle 5.3+)
+     * or assign::delete_override() (Moodle 4.1-5.2) so override rows, caches,
      * calendar events, and delete events stay fully consistent.
      *
      * @param stdClass $cm Course module record.
      * @param stdClass $course Course record.
      * @param int $overrideid Override ID to delete.
-     * @param bool $updateevents Unused; core delete_override handles calendar cleanup.
+     * @param bool $updateevents Unused; core override deletion handles calendar cleanup.
      * @return void
      */
     public function delete_user_override(stdClass $cm, stdClass $course, int $overrideid, bool $updateevents = true): void {
@@ -336,7 +337,13 @@ class assign_adapter implements activity_adapter {
         $cmcontext = \context_module::instance((int)$cm->id);
         sync_manager::run_as_internal(function () use ($cm, $course, $cmcontext, $overrideid): void {
             $assign = new \assign($cmcontext, $cm, $course);
-            $assign->delete_override($overrideid);
+            if (class_exists(\mod_assign\override_manager::class)
+                && method_exists(\mod_assign\override_manager::class, 'delete_overrides_by_id')) {
+                $manager = new \mod_assign\override_manager($assign->get_instance(), $cmcontext);
+                $manager->delete_overrides_by_id([$overrideid]);
+            } else {
+                $assign->delete_override($overrideid);
+            }
         });
     }
 
