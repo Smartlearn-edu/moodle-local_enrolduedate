@@ -2,6 +2,17 @@
 
 A Moodle local plugin that calculates personalised per-student activity dates (open/available, due/close/deadline, and cut-off dates) relative to each student's course enrolment or prerequisite activity progress, rather than fixed course-wide dates.
 
+## Screenshots
+
+### Automated Per-Student Due Dates
+![Automated Per-Student Due Dates](images/1.png)
+
+### Flexible Anchor Trigger Events
+![Flexible Anchor Trigger Events](images/2.png)
+
+### Smart Time-of-Day Snapping
+![Smart Time-of-Day Snapping](images/3.png)
+
 ## Features
 
 - **Flexible Anchor Triggers**
