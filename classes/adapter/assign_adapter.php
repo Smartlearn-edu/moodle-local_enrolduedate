@@ -38,6 +38,46 @@ class assign_adapter implements activity_adapter {
     }
 
     /**
+     * Assignments support a separate cut-off date.
+     *
+     * @return bool
+     */
+    public function supports_cutoff_date(): bool {
+        return true;
+    }
+
+    /**
+     * Returns fixed date fields on {assign} and mod_assign_mod_form.
+     *
+     * @return string[]
+     */
+    public function get_fixed_date_fields(): array {
+        return ['allowsubmissionsfromdate', 'duedate', 'cutoffdate'];
+    }
+
+    /**
+     * Checks whether an {assign_overrides} row matches the applied tracking record.
+     *
+     * @param stdClass $override Override record.
+     * @param stdClass $applied Applied tracking record.
+     * @return bool
+     */
+    public function override_matches_applied(stdClass $override, stdClass $applied): bool {
+        return self::same_nullable_int(
+            $override->allowsubmissionsfromdate,
+            $applied->computedopen !== null ? (int)$applied->computedopen : null
+        )
+            && self::same_nullable_int(
+                $override->duedate,
+                $applied->computeddue !== null ? (int)$applied->computeddue : null
+            )
+            && self::same_nullable_int(
+                $override->cutoffdate,
+                $applied->computedcutoff !== null ? (int)$applied->computedcutoff : null
+            );
+    }
+
+    /**
      * Checks whether the assignment instance supports per-student relative due dates.
      *
      * Team/group submissions share a single group schedule and are disallowed.
@@ -337,8 +377,10 @@ class assign_adapter implements activity_adapter {
         $cmcontext = \context_module::instance((int)$cm->id);
         sync_manager::run_as_internal(function () use ($cm, $course, $cmcontext, $overrideid): void {
             $assign = new \assign($cmcontext, $cm, $course);
-            if (class_exists(\mod_assign\override_manager::class)
-                && method_exists(\mod_assign\override_manager::class, 'delete_overrides_by_id')) {
+            if (
+                class_exists(\mod_assign\override_manager::class)
+                && method_exists(\mod_assign\override_manager::class, 'delete_overrides_by_id')
+            ) {
                 $manager = new \mod_assign\override_manager($assign->get_instance(), $cmcontext);
                 $manager->delete_overrides_by_id([$overrideid]);
             } else {

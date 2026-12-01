@@ -149,6 +149,7 @@ $string['relativedatesmodewarning'] = 'Moodle core experimental "Relative dates 
 $string['rulestatus_active'] = 'Active';
 $string['rulestatus_broken_ref'] = 'Broken reference';
 $string['rulestatus_disabled'] = 'Disabled';
+$string['rulestable_heading'] = 'Configured assignment rules';
 $string['setting_defaultenrolanchormode'] = 'Default course enrolment anchor';
 $string['setting_defaultenrolanchormode_desc'] = 'Default strategy used to determine a student\'s enrolment anchor timestamp '
     . 'when a course has not configured its own setting.';

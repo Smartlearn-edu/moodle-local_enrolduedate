@@ -34,6 +34,29 @@ interface activity_adapter {
     public function get_modname(): string;
 
     /**
+     * Returns whether this activity module supports a cut-off date field.
+     *
+     * @return bool
+     */
+    public function supports_cutoff_date(): bool;
+
+    /**
+     * Returns the fixed base date field names in the module table and mod_form.
+     *
+     * @return string[]
+     */
+    public function get_fixed_date_fields(): array;
+
+    /**
+     * Checks whether an existing module override row matches the plugin's applied tracking row.
+     *
+     * @param stdClass $override Override record from the module overrides table.
+     * @param stdClass $applied Tracking record from {local_enrolduedate_applied}.
+     * @return bool
+     */
+    public function override_matches_applied(stdClass $override, stdClass $applied): bool;
+
+    /**
      * Checks whether the specific activity instance can use relative due dates.
      *
      * @param stdClass $cm Course module record (needs id, course, instance).

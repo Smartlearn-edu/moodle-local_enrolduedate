@@ -29,6 +29,8 @@ class adapter_factory {
     /** @var array<string, class-string<activity_adapter>> Registry mapping modname to adapter class. */
     private const ADAPTER_MAP = [
         'assign' => assign_adapter::class,
+        'quiz' => quiz_adapter::class,
+        'lesson' => lesson_adapter::class,
     ];
 
     /**

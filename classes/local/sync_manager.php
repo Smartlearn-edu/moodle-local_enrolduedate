@@ -326,7 +326,7 @@ class sync_manager {
             $overrides = $adapter->get_overrides_by_users((int)$cm->instance, array_keys($appliedmap));
             foreach ($appliedmap as $userid => $applied) {
                 $override = $overrides[$userid] ?? null;
-                if (!empty($applied->manualoverride) || self::has_manual_conflict($applied, $override)) {
+                if (!empty($applied->manualoverride) || self::has_manual_conflict($adapter, $applied, $override)) {
                     if (empty($applied->manualoverride)) {
                         $applied->manualoverride = 1;
                         $applied->status = rule_repository::APPLIED_STATUS_MANUAL_LOCKED;
@@ -370,7 +370,7 @@ class sync_manager {
                     $adapter = adapter_factory::get_adapter($rule->modname);
                     $overrides = $adapter->get_overrides_by_users((int)$cm->instance, [$userid]);
                     $override = $overrides[$userid] ?? null;
-                    if (self::has_manual_conflict($applied, $override)) {
+                    if (self::has_manual_conflict($adapter, $applied, $override)) {
                         $applied->manualoverride = 1;
                         $applied->status = rule_repository::APPLIED_STATUS_MANUAL_LOCKED;
                         rule_repository::upsert_applied($applied);
@@ -552,7 +552,7 @@ class sync_manager {
             if ($existingapplied && !empty($existingapplied->manualoverride)) {
                 return false;
             }
-            if (self::has_manual_conflict($existingapplied, $existingoverride)) {
+            if (self::has_manual_conflict($adapter, $existingapplied, $existingoverride)) {
                 $lock = $existingapplied ?? (object)[
                     'ruleid' => (int)$rule->id,
                     'courseid' => (int)$rule->courseid,
@@ -613,6 +613,9 @@ class sync_manager {
         }
 
         $dates = calculator::compute_dates($anchortime, $rule, $user);
+        if (!$adapter->supports_cutoff_date()) {
+            $dates->cutoff = null;
+        }
 
         // No-op short-circuit when everything already matches both applied tracking and target override.
         if (
@@ -693,7 +696,7 @@ class sync_manager {
         $overrides = $adapter->get_overrides_by_users((int)$cm->instance, [(int)$applied->userid]);
         $override = $overrides[(int)$applied->userid] ?? null;
 
-        if (self::has_manual_conflict($applied, $override)) {
+        if (self::has_manual_conflict($adapter, $applied, $override)) {
             $applied->overrideid = $override ? (int)$override->id : null;
             $applied->manualoverride = 1;
             $applied->status = rule_repository::APPLIED_STATUS_MANUAL_LOCKED;
@@ -724,11 +727,16 @@ class sync_manager {
     /**
      * Detects whether a target override diverges from what the plugin wrote or pre-existed manually.
      *
+     * @param activity_adapter $adapter Activity adapter.
      * @param stdClass|null $existingapplied Tracking record.
      * @param stdClass|null $existingoverride Actual override row in module table.
      * @return bool True if manual conflict detected.
      */
-    private static function has_manual_conflict(?stdClass $existingapplied, ?stdClass $existingoverride): bool {
+    private static function has_manual_conflict(
+        activity_adapter $adapter,
+        ?stdClass $existingapplied,
+        ?stdClass $existingoverride
+    ): bool {
         if ($existingapplied === null || empty($existingapplied->overrideid)) {
             return $existingoverride !== null;
         }
@@ -741,8 +749,6 @@ class sync_manager {
             return true;
         }
 
-        return !assign_adapter::same_nullable_int($existingoverride->allowsubmissionsfromdate, $existingapplied->computedopen)
-            || !assign_adapter::same_nullable_int($existingoverride->duedate, $existingapplied->computeddue)
-            || !assign_adapter::same_nullable_int($existingoverride->cutoffdate, $existingapplied->computedcutoff);
+        return !$adapter->override_matches_applied($existingoverride, $existingapplied);
     }
 }

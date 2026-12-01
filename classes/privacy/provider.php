@@ -172,69 +172,101 @@ class provider implements
         global $DB;
 
         $userid = (int)$contextlist->get_user()->id;
+        $coursecontexts = [];
+        $modulecontexts = [];
 
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof context_course) {
-                $record = $DB->get_record('local_enrolduedate_course', [
-                    'courseid' => (int)$context->instanceid,
-                    'usermodified' => $userid,
-                ]);
-                if ($record) {
-                    writer::with_context($context)->export_data(
-                        [get_string('privacy:path:coursesettings', 'local_enrolduedate')],
-                        (object)[
-                            'enrolanchormode' => $record->enrolanchormode,
-                            'timecreated' => transform::datetime((int)$record->timecreated),
-                            'timemodified' => transform::datetime((int)$record->timemodified),
-                        ]
-                    );
-                }
+                $coursecontexts[(int)$context->instanceid] = $context;
             } else if ($context instanceof context_module) {
-                $cmid = (int)$context->instanceid;
-                $rule = $DB->get_record('local_enrolduedate_rule', [
-                    'cmid' => $cmid,
-                    'usermodified' => $userid,
-                ]);
-                if ($rule) {
-                    writer::with_context($context)->export_data(
-                        [get_string('privacy:path:rules', 'local_enrolduedate')],
-                        (object)[
-                            'enabled' => transform::yesno(!empty($rule->enabled)),
-                            'triggertype' => $rule->triggertype,
-                            'snapmode' => $rule->snapmode,
-                            'timecreated' => transform::datetime((int)$rule->timecreated),
-                            'timemodified' => transform::datetime((int)$rule->timemodified),
-                        ]
-                    );
-                }
+                $modulecontexts[(int)$context->instanceid] = $context;
+            }
+        }
 
-                $appliedrows = $DB->get_records('local_enrolduedate_applied', [
-                    'cmid' => $cmid,
-                    'userid' => $userid,
-                ]);
-                foreach ($appliedrows as $applied) {
-                    writer::with_context($context)->export_data(
-                        [get_string('privacy:path:studentdates', 'local_enrolduedate')],
-                        (object)[
-                            'anchortime' => !empty($applied->anchortime)
-                                ? transform::datetime((int)$applied->anchortime)
-                                : '',
-                            'computedopen' => !empty($applied->computedopen)
-                                ? transform::datetime((int)$applied->computedopen)
-                                : '',
-                            'computeddue' => !empty($applied->computeddue)
-                                ? transform::datetime((int)$applied->computeddue)
-                                : '',
-                            'computedcutoff' => !empty($applied->computedcutoff)
-                                ? transform::datetime((int)$applied->computedcutoff)
-                                : '',
-                            'manualoverride' => transform::yesno(!empty($applied->manualoverride)),
-                            'notified' => transform::yesno(!empty($applied->notified)),
-                            'status' => $applied->status,
-                            'timemodified' => transform::datetime((int)$applied->timemodified),
-                        ]
-                    );
+        if (!empty($coursecontexts)) {
+            [$cidsql, $cidparams] = $DB->get_in_or_equal(array_keys($coursecontexts), SQL_PARAMS_NAMED, 'cid');
+            $coursesqlparams = array_merge($cidparams, ['userid' => $userid]);
+            $courserecords = $DB->get_records_select(
+                'local_enrolduedate_course',
+                "usermodified = :userid AND courseid {$cidsql}",
+                $coursesqlparams
+            );
+            $coursesettingpath = get_string('privacy:path:coursesettings', 'local_enrolduedate');
+            foreach ($courserecords as $record) {
+                $context = $coursecontexts[(int)$record->courseid] ?? null;
+                if (!$context) {
+                    continue;
                 }
+                writer::with_context($context)->export_data(
+                    [$coursesettingpath],
+                    (object)[
+                        'enrolanchormode' => $record->enrolanchormode,
+                        'timecreated' => transform::datetime((int)$record->timecreated),
+                        'timemodified' => transform::datetime((int)$record->timemodified),
+                    ]
+                );
+            }
+        }
+
+        if (!empty($modulecontexts)) {
+            [$cmidsql, $cmidparams] = $DB->get_in_or_equal(array_keys($modulecontexts), SQL_PARAMS_NAMED, 'cmid');
+            $moduleparams = array_merge($cmidparams, ['userid' => $userid]);
+
+            $rulerecords = $DB->get_records_select(
+                'local_enrolduedate_rule',
+                "usermodified = :userid AND cmid {$cmidsql}",
+                $moduleparams
+            );
+            $rulepath = get_string('privacy:path:rules', 'local_enrolduedate');
+            foreach ($rulerecords as $rule) {
+                $context = $modulecontexts[(int)$rule->cmid] ?? null;
+                if (!$context) {
+                    continue;
+                }
+                writer::with_context($context)->export_data(
+                    [$rulepath],
+                    (object)[
+                        'enabled' => transform::yesno(!empty($rule->enabled)),
+                        'triggertype' => $rule->triggertype,
+                        'snapmode' => $rule->snapmode,
+                        'timecreated' => transform::datetime((int)$rule->timecreated),
+                        'timemodified' => transform::datetime((int)$rule->timemodified),
+                    ]
+                );
+            }
+
+            $appliedrecords = $DB->get_records_select(
+                'local_enrolduedate_applied',
+                "userid = :userid AND cmid {$cmidsql}",
+                $moduleparams
+            );
+            $studentdatespath = get_string('privacy:path:studentdates', 'local_enrolduedate');
+            foreach ($appliedrecords as $applied) {
+                $context = $modulecontexts[(int)$applied->cmid] ?? null;
+                if (!$context) {
+                    continue;
+                }
+                writer::with_context($context)->export_data(
+                    [$studentdatespath],
+                    (object)[
+                        'anchortime' => !empty($applied->anchortime)
+                            ? transform::datetime((int)$applied->anchortime)
+                            : '',
+                        'computedopen' => !empty($applied->computedopen)
+                            ? transform::datetime((int)$applied->computedopen)
+                            : '',
+                        'computeddue' => !empty($applied->computeddue)
+                            ? transform::datetime((int)$applied->computeddue)
+                            : '',
+                        'computedcutoff' => !empty($applied->computedcutoff)
+                            ? transform::datetime((int)$applied->computedcutoff)
+                            : '',
+                        'manualoverride' => transform::yesno(!empty($applied->manualoverride)),
+                        'notified' => transform::yesno(!empty($applied->notified)),
+                        'status' => $applied->status,
+                        'timemodified' => transform::datetime((int)$applied->timemodified),
+                    ]
+                );
             }
         }
     }
@@ -266,27 +298,43 @@ class provider implements
         global $DB;
 
         $userid = (int)$contextlist->get_user()->id;
+        $courseids = [];
+        $cmids = [];
+
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof context_course) {
-                $DB->set_field(
-                    'local_enrolduedate_course',
-                    'usermodified',
-                    0,
-                    ['courseid' => (int)$context->instanceid, 'usermodified' => $userid]
-                );
+                $courseids[] = (int)$context->instanceid;
             } else if ($context instanceof context_module) {
-                $cmid = (int)$context->instanceid;
-                $DB->set_field(
-                    'local_enrolduedate_rule',
-                    'usermodified',
-                    0,
-                    ['cmid' => $cmid, 'usermodified' => $userid]
-                );
-                $DB->delete_records('local_enrolduedate_applied', [
-                    'cmid' => $cmid,
-                    'userid' => $userid,
-                ]);
+                $cmids[] = (int)$context->instanceid;
             }
+        }
+
+        if (!empty($courseids)) {
+            [$cidsql, $cidparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'cid');
+            $DB->set_field_select(
+                'local_enrolduedate_course',
+                'usermodified',
+                0,
+                "usermodified = :userid AND courseid {$cidsql}",
+                array_merge($cidparams, ['userid' => $userid])
+            );
+        }
+
+        if (!empty($cmids)) {
+            [$cmidsql, $cmidparams] = $DB->get_in_or_equal($cmids, SQL_PARAMS_NAMED, 'cmid');
+            $moduleparams = array_merge($cmidparams, ['userid' => $userid]);
+            $DB->set_field_select(
+                'local_enrolduedate_rule',
+                'usermodified',
+                0,
+                "usermodified = :userid AND cmid {$cmidsql}",
+                $moduleparams
+            );
+            $DB->delete_records_select(
+                'local_enrolduedate_applied',
+                "userid = :userid AND cmid {$cmidsql}",
+                $moduleparams
+            );
         }
     }
 

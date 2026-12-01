@@ -49,6 +49,7 @@ class mod_form_helper {
         if (!adapter_factory::is_supported($modname)) {
             return;
         }
+        $adapter = adapter_factory::get_adapter($modname);
 
         $course = $formwrapper->get_course();
         $coursecontext = \context_course::instance((int)$course->id);
@@ -102,7 +103,7 @@ class mod_form_helper {
             $mform->disabledIf('enrolduedate_enabled', 'teamsubmission', 'eq', 1);
         }
 
-        foreach (['allowsubmissionsfromdate', 'duedate', 'cutoffdate'] as $datefield) {
+        foreach ($adapter->get_fixed_date_fields() as $datefield) {
             if ($mform->elementExists($datefield)) {
                 $mform->disabledIf($datefield, 'enrolduedate_enabled', 'checked');
             }
@@ -205,28 +206,30 @@ class mod_form_helper {
         $mform->addHelpButton('enrolduedate_due', 'enrolduedate_due', 'local_enrolduedate');
         $mform->hideIf('enrolduedate_due', 'enrolduedate_enabled', 'notchecked');
 
-        // Cut-off offset group.
-        $cutoffgroup = [
-            $mform->createElement(
-                'advcheckbox',
-                'enrolduedate_cutoffenabled',
-                '',
-                get_string('enablelabel', 'local_enrolduedate')
-            ),
-            $mform->createElement('text', 'enrolduedate_cutoffvalue', '', ['size' => 4]),
-            $mform->createElement('select', 'enrolduedate_cutoffunit', '', $unitoptions),
-        ];
-        $mform->addGroup($cutoffgroup, 'enrolduedate_cutoff', get_string('enrolduedate_cutoff', 'local_enrolduedate'), ' ', false);
-        $mform->setType('enrolduedate_cutoffenabled', PARAM_INT);
-        $mform->setType('enrolduedate_cutoffvalue', PARAM_INT);
-        $mform->setType('enrolduedate_cutoffunit', PARAM_ALPHA);
-        $mform->setDefault('enrolduedate_cutoffenabled', 0);
-        $mform->setDefault('enrolduedate_cutoffvalue', 14);
-        $mform->setDefault('enrolduedate_cutoffunit', rule_repository::UNIT_DAYS);
-        $mform->addHelpButton('enrolduedate_cutoff', 'enrolduedate_cutoff', 'local_enrolduedate');
-        $mform->disabledIf('enrolduedate_cutoffvalue', 'enrolduedate_cutoffenabled', 'notchecked');
-        $mform->disabledIf('enrolduedate_cutoffunit', 'enrolduedate_cutoffenabled', 'notchecked');
-        $mform->hideIf('enrolduedate_cutoff', 'enrolduedate_enabled', 'notchecked');
+        // Cut-off offset group (only for modules that support cut-off dates).
+        if ($adapter->supports_cutoff_date()) {
+            $cutoffgroup = [
+                $mform->createElement(
+                    'advcheckbox',
+                    'enrolduedate_cutoffenabled',
+                    '',
+                    get_string('enablelabel', 'local_enrolduedate')
+                ),
+                $mform->createElement('text', 'enrolduedate_cutoffvalue', '', ['size' => 4]),
+                $mform->createElement('select', 'enrolduedate_cutoffunit', '', $unitoptions),
+            ];
+            $mform->addGroup($cutoffgroup, 'enrolduedate_cutoff', get_string('enrolduedate_cutoff', 'local_enrolduedate'), ' ', false);
+            $mform->setType('enrolduedate_cutoffenabled', PARAM_INT);
+            $mform->setType('enrolduedate_cutoffvalue', PARAM_INT);
+            $mform->setType('enrolduedate_cutoffunit', PARAM_ALPHA);
+            $mform->setDefault('enrolduedate_cutoffenabled', 0);
+            $mform->setDefault('enrolduedate_cutoffvalue', 14);
+            $mform->setDefault('enrolduedate_cutoffunit', rule_repository::UNIT_DAYS);
+            $mform->addHelpButton('enrolduedate_cutoff', 'enrolduedate_cutoff', 'local_enrolduedate');
+            $mform->disabledIf('enrolduedate_cutoffvalue', 'enrolduedate_cutoffenabled', 'notchecked');
+            $mform->disabledIf('enrolduedate_cutoffunit', 'enrolduedate_cutoffenabled', 'notchecked');
+            $mform->hideIf('enrolduedate_cutoff', 'enrolduedate_enabled', 'notchecked');
+        }
 
         // Snap mode selector.
         $defaultsnap = get_config('local_enrolduedate', 'defaultsnapmode');
@@ -365,6 +368,7 @@ class mod_form_helper {
         if (!adapter_factory::is_supported($modname)) {
             return ['enrolduedate_enabled' => get_string('error_unsupportedmod', 'local_enrolduedate')];
         }
+        $adapter = adapter_factory::get_adapter($modname);
         if (!has_capability('local/enrolduedate:manage', $coursecontext)) {
             return [];
         }
@@ -414,7 +418,7 @@ class mod_form_helper {
             }
         }
 
-        if (!empty($data['enrolduedate_cutoffenabled'])) {
+        if ($adapter->supports_cutoff_date() && !empty($data['enrolduedate_cutoffenabled'])) {
             $cutoffval = (int)($data['enrolduedate_cutoffvalue'] ?? 0);
             $cutoffunit = (string)($data['enrolduedate_cutoffunit'] ?? '');
             if ($cutoffval < 0) {
@@ -512,8 +516,9 @@ class mod_form_helper {
             (int)($existingrule->refcmid ?? 0) === (int)($refcmid ?? 0)
         );
 
+        $adapter = adapter_factory::get_adapter($modname);
         $openenabled = !empty($moduleinfo->enrolduedate_openenabled);
-        $cutoffenabled = !empty($moduleinfo->enrolduedate_cutoffenabled);
+        $cutoffenabled = $adapter->supports_cutoff_date() && !empty($moduleinfo->enrolduedate_cutoffenabled);
 
         $ruledata = (object)[
             'courseid' => (int)$course->id,
@@ -543,12 +548,11 @@ class mod_form_helper {
         }
 
         $cm = get_coursemodule_from_id($modname, $cmid, 0, false, MUST_EXIST);
-        $adapter = adapter_factory::get_adapter($modname);
         $adapter->clear_base_dates($cm, $moduleinfo);
 
-        $moduleinfo->allowsubmissionsfromdate = 0;
-        $moduleinfo->duedate = 0;
-        $moduleinfo->cutoffdate = 0;
+        foreach ($adapter->get_fixed_date_fields() as $datefield) {
+            $moduleinfo->{$datefield} = 0;
+        }
         if (property_exists($moduleinfo, 'enrolduedate_gradepenalty')) {
             $moduleinfo->gradepenalty = (int)$moduleinfo->enrolduedate_gradepenalty;
         }
