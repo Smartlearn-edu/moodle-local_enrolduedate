@@ -1,6 +1,6 @@
 # Relative due dates (`local_enrolduedate`)
 
-A Moodle local plugin that calculates personalised per-student assignment dates (`allowsubmissionsfromdate`, `duedate`, and `cutoffdate`) relative to each student's course enrolment or prerequisite activity progress, rather than fixed course-wide dates.
+A Moodle local plugin that calculates personalised per-student activity dates (open/available, due/close/deadline, and cut-off dates) relative to each student's course enrolment or prerequisite activity progress, rather than fixed course-wide dates.
 
 ## Features
 
@@ -22,7 +22,10 @@ A Moodle local plugin that calculates personalised per-student assignment dates 
 
 - **Moodle**: 4.1 LTS – 5.2 (`$plugin->requires = 2022112800`, `$plugin->supported = [401, 502]`)
 - **PHP**: 8.0+ (tested on PHP 8.4)
-- **Supported Activity Modules**: Assignment (`mod_assign`, excluding team/group submissions)
+- **Supported Activity Modules**:
+  - Assignment (`mod_assign`, excluding team/group submissions) — `allowsubmissionsfromdate`, `duedate`, `cutoffdate`
+  - Quiz (`mod_quiz`) — `timeopen`, `timeclose`
+  - Lesson (`mod_lesson`) — `available`, `deadline`
 
 ## Installation
 

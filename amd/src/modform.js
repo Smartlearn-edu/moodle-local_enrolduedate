@@ -26,7 +26,11 @@ define([], function() {
     var FIXED_DATE_ENABLED_IDS = [
         'id_allowsubmissionsfromdate_enabled',
         'id_duedate_enabled',
-        'id_cutoffdate_enabled'
+        'id_cutoffdate_enabled',
+        'id_timeopen_enabled',
+        'id_timeclose_enabled',
+        'id_available_enabled',
+        'id_deadline_enabled'
     ];
 
     /**

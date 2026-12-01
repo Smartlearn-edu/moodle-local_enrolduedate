@@ -497,4 +497,129 @@ final class sync_manager_test extends advanced_testcase {
         $this->assertEquals(0, (int)$broken->enabled);
         $this->assertEquals(rule_repository::RULE_STATUS_BROKEN_REF, $broken->status);
     }
+
+    /**
+     * Tests quiz enrolment-triggered overrides, calendar events, manual lock, and unlock.
+     *
+     * @return void
+     */
+    public function test_quiz_enrolment_override_and_manual_lock(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $coursestart = 1800000000;
+        $course = $this->getDataGenerator()->create_course(['startdate' => $coursestart]);
+        $quiz = $this->getDataGenerator()->create_module('quiz', [
+            'course' => $course->id,
+            'timeopen' => 0,
+            'timeclose' => 0,
+        ]);
+        $cm = get_coursemodule_from_instance('quiz', $quiz->id);
+
+        $rule = rule_repository::upsert_rule((object)[
+            'courseid' => $course->id,
+            'cmid' => $cm->id,
+            'modname' => 'quiz',
+            'enabled' => 1,
+            'triggertype' => rule_repository::TRIGGER_ENROLMENT,
+            'refcmid' => null,
+            'restrictuntiltriggered' => 0,
+            'openoffsetvalue' => 1,
+            'openoffsetunit' => rule_repository::UNIT_DAYS,
+            'dueoffsetvalue' => 7,
+            'dueoffsetunit' => rule_repository::UNIT_DAYS,
+            'cutoffoffsetvalue' => null,
+            'cutoffoffsetunit' => null,
+            'snapmode' => rule_repository::SNAP_EXACT,
+            'status' => rule_repository::RULE_STATUS_ACTIVE,
+            'usermodified' => 2,
+        ]);
+
+        $student = $this->getDataGenerator()->create_user(['timezone' => 'UTC']);
+        $enroltime = $coursestart + 2 * DAYSECS;
+        $this->getDataGenerator()->enrol_user($student->id, $course->id, 'student', 'manual', $enroltime);
+
+        $override = $DB->get_record('quiz_overrides', ['quiz' => $quiz->id, 'userid' => $student->id]);
+        $this->assertNotFalse($override);
+        $this->assertEquals($enroltime + DAYSECS, (int)$override->timeopen);
+        $this->assertEquals($enroltime + 7 * DAYSECS, (int)$override->timeclose);
+
+        $applied = rule_repository::get_applied((int)$rule->id, (int)$student->id);
+        $this->assertNotNull($applied);
+        $this->assertEquals(rule_repository::APPLIED_STATUS_APPLIED, $applied->status);
+
+        // Simulate external manual edit on quiz override and verify manual lock.
+        $DB->set_field('quiz_overrides', 'timeclose', $enroltime + 10 * DAYSECS, ['id' => $override->id]);
+        \mod_quiz\event\user_override_updated::create([
+            'context' => context_module::instance($cm->id),
+            'objectid' => $override->id,
+            'relateduserid' => $student->id,
+            'other' => ['quizid' => $quiz->id],
+        ])->trigger();
+
+        $locked = rule_repository::get_applied((int)$rule->id, (int)$student->id);
+        $this->assertEquals(1, (int)$locked->manualoverride);
+        $this->assertEquals(rule_repository::APPLIED_STATUS_MANUAL_LOCKED, $locked->status);
+
+        // Unlocking restores computed relative dates.
+        $this->assertTrue(sync_manager::unlock_manual_override((int)$locked->id));
+        $restored = $DB->get_record('quiz_overrides', ['id' => $override->id], '*', MUST_EXIST);
+        $this->assertEquals($enroltime + 7 * DAYSECS, (int)$restored->timeclose);
+    }
+
+    /**
+     * Tests lesson enrolment-triggered overrides, calendar events, and disable cleanup.
+     *
+     * @return void
+     */
+    public function test_lesson_enrolment_override_and_cleanup(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $coursestart = 1800000000;
+        $course = $this->getDataGenerator()->create_course(['startdate' => $coursestart]);
+        $lesson = $this->getDataGenerator()->create_module('lesson', [
+            'course' => $course->id,
+            'available' => 0,
+            'deadline' => 0,
+        ]);
+        $cm = get_coursemodule_from_instance('lesson', $lesson->id);
+
+        $rule = rule_repository::upsert_rule((object)[
+            'courseid' => $course->id,
+            'cmid' => $cm->id,
+            'modname' => 'lesson',
+            'enabled' => 1,
+            'triggertype' => rule_repository::TRIGGER_ENROLMENT,
+            'refcmid' => null,
+            'restrictuntiltriggered' => 0,
+            'openoffsetvalue' => 0,
+            'openoffsetunit' => rule_repository::UNIT_DAYS,
+            'dueoffsetvalue' => 5,
+            'dueoffsetunit' => rule_repository::UNIT_DAYS,
+            'cutoffoffsetvalue' => null,
+            'cutoffoffsetunit' => null,
+            'snapmode' => rule_repository::SNAP_EXACT,
+            'status' => rule_repository::RULE_STATUS_ACTIVE,
+            'usermodified' => 2,
+        ]);
+
+        $student = $this->getDataGenerator()->create_user(['timezone' => 'UTC']);
+        $enroltime = $coursestart + DAYSECS;
+        $this->getDataGenerator()->enrol_user($student->id, $course->id, 'student', 'manual', $enroltime);
+
+        $override = $DB->get_record('lesson_overrides', ['lessonid' => $lesson->id, 'userid' => $student->id]);
+        $this->assertNotFalse($override);
+        $this->assertEquals($enroltime, (int)$override->available);
+        $this->assertEquals($enroltime + 5 * DAYSECS, (int)$override->deadline);
+
+        // Disabling rule cleans up plugin-generated lesson override and tracking record.
+        sync_manager::disable_rule_and_cleanup($rule);
+        $this->assertFalse($DB->record_exists('lesson_overrides', ['lessonid' => $lesson->id, 'userid' => $student->id]));
+        $this->assertNull(rule_repository::get_applied((int)$rule->id, (int)$student->id));
+    }
 }

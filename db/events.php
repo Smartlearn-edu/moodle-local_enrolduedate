@@ -62,6 +62,22 @@ $observers = [
         'callback' => '\local_enrolduedate\observer\event_observer::assign_override_deleted',
     ],
     [
+        'eventname' => '\mod_quiz\event\user_override_updated',
+        'callback' => '\local_enrolduedate\observer\event_observer::quiz_override_updated',
+    ],
+    [
+        'eventname' => '\mod_quiz\event\user_override_deleted',
+        'callback' => '\local_enrolduedate\observer\event_observer::quiz_override_deleted',
+    ],
+    [
+        'eventname' => '\mod_lesson\event\user_override_updated',
+        'callback' => '\local_enrolduedate\observer\event_observer::lesson_override_updated',
+    ],
+    [
+        'eventname' => '\mod_lesson\event\user_override_deleted',
+        'callback' => '\local_enrolduedate\observer\event_observer::lesson_override_deleted',
+    ],
+    [
         'eventname' => '\core\event\course_reset_ended',
         'callback' => '\local_enrolduedate\observer\event_observer::course_reset_ended',
     ],

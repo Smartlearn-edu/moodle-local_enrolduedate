@@ -6,7 +6,7 @@ All notable changes to `local_enrolduedate` will be documented in this file.
 
 ### Added
 - Initial stable release of **Relative due dates (`local_enrolduedate`)** for Moodle 4.1 LTS – 5.2.
-- Per-assignment relative due date rules for `mod_assign` with `enrolment`, `activity_completed`, and `activity_viewed` triggers.
+- Per-activity relative due date rules for **Assignment (`mod_assign`)**, **Quiz (`mod_quiz`)**, and **Lesson (`mod_lesson`)** with `enrolment`, `activity_completed`, and `activity_viewed` triggers.
 - Course-level enrolment anchor policies (`earliest_floored`, `earliest_raw`, `latest_raw`) and timezone-aware snapping (`endofday`, `exact`).
 - Manual override conflict detection, lock preservation, and teacher unlock workflow.
 - Course management & student schedule status dashboard (`index.php` and `course_overview` template).

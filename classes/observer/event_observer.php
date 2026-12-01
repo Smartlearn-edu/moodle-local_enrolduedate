@@ -199,19 +199,79 @@ class event_observer {
     }
 
     /**
-     * Locks tracking rows when a teacher manually edits a plugin-managed override.
+     * Locks tracking rows when a teacher manually edits a plugin-managed assign override.
      *
      * @param \mod_assign\event\user_override_updated $event Event object.
      * @return void
      */
     public static function assign_override_updated(\mod_assign\event\user_override_updated $event): void {
+        self::lock_override_updated('assign', (int)$event->objectid, (int)$event->contextinstanceid);
+    }
+
+    /**
+     * Locks tracking rows when a teacher manually deletes a plugin-managed assign override.
+     *
+     * @param \mod_assign\event\user_override_deleted $event Event object.
+     * @return void
+     */
+    public static function assign_override_deleted(\mod_assign\event\user_override_deleted $event): void {
+        self::lock_override_deleted('assign', (int)$event->objectid, (int)$event->contextinstanceid);
+    }
+
+    /**
+     * Locks tracking rows when a teacher manually edits a plugin-managed quiz override.
+     *
+     * @param \mod_quiz\event\user_override_updated $event Event object.
+     * @return void
+     */
+    public static function quiz_override_updated(\mod_quiz\event\user_override_updated $event): void {
+        self::lock_override_updated('quiz', (int)$event->objectid, (int)$event->contextinstanceid);
+    }
+
+    /**
+     * Locks tracking rows when a teacher manually deletes a plugin-managed quiz override.
+     *
+     * @param \mod_quiz\event\user_override_deleted $event Event object.
+     * @return void
+     */
+    public static function quiz_override_deleted(\mod_quiz\event\user_override_deleted $event): void {
+        self::lock_override_deleted('quiz', (int)$event->objectid, (int)$event->contextinstanceid);
+    }
+
+    /**
+     * Locks tracking rows when a teacher manually edits a plugin-managed lesson override.
+     *
+     * @param \mod_lesson\event\user_override_updated $event Event object.
+     * @return void
+     */
+    public static function lesson_override_updated(\mod_lesson\event\user_override_updated $event): void {
+        self::lock_override_updated('lesson', (int)$event->objectid, (int)$event->contextinstanceid);
+    }
+
+    /**
+     * Locks tracking rows when a teacher manually deletes a plugin-managed lesson override.
+     *
+     * @param \mod_lesson\event\user_override_deleted $event Event object.
+     * @return void
+     */
+    public static function lesson_override_deleted(\mod_lesson\event\user_override_deleted $event): void {
+        self::lock_override_deleted('lesson', (int)$event->objectid, (int)$event->contextinstanceid);
+    }
+
+    /**
+     * Shared handler locking a tracking row on external override update.
+     *
+     * @param string $modname Activity module name.
+     * @param int $overrideid Override row ID.
+     * @param int $cmid Course module ID.
+     * @return void
+     */
+    private static function lock_override_updated(string $modname, int $overrideid, int $cmid): void {
         if (sync_manager::is_internal_write()) {
             return;
         }
 
-        $overrideid = (int)$event->objectid;
-        $cmid = (int)$event->contextinstanceid;
-        $applied = rule_repository::get_applied_by_overrideid('assign', $overrideid, $cmid);
+        $applied = rule_repository::get_applied_by_overrideid($modname, $overrideid, $cmid);
         if ($applied && empty($applied->manualoverride)) {
             $applied->manualoverride = 1;
             $applied->status = rule_repository::APPLIED_STATUS_MANUAL_LOCKED;
@@ -220,19 +280,19 @@ class event_observer {
     }
 
     /**
-     * Locks tracking rows when a teacher manually deletes a plugin-managed override.
+     * Shared handler locking a tracking row on external override deletion.
      *
-     * @param \mod_assign\event\user_override_deleted $event Event object.
+     * @param string $modname Activity module name.
+     * @param int $overrideid Override row ID.
+     * @param int $cmid Course module ID.
      * @return void
      */
-    public static function assign_override_deleted(\mod_assign\event\user_override_deleted $event): void {
+    private static function lock_override_deleted(string $modname, int $overrideid, int $cmid): void {
         if (sync_manager::is_internal_write()) {
             return;
         }
 
-        $overrideid = (int)$event->objectid;
-        $cmid = (int)$event->contextinstanceid;
-        $applied = rule_repository::get_applied_by_overrideid('assign', $overrideid, $cmid);
+        $applied = rule_repository::get_applied_by_overrideid($modname, $overrideid, $cmid);
         if ($applied) {
             $applied->overrideid = null;
             $applied->manualoverride = 1;
