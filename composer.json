@@ -1,0 +1,23 @@
+{
+    "name": "smartlearn-edu/moodle-local_enrolduedate",
+    "type": "moodle-local",
+    "description": "A Moodle local plugin that calculates personalised per-student activity dates relative to each student's course enrolment or prerequisite activity progress.",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Mohammad Nabil",
+            "email": "mohammad@smartlearn.education"
+        }
+    ],
+    "homepage": "https://github.com/Smartlearn-edu/moodle-local_enrolduedate",
+    "support": {
+        "issues": "https://github.com/Smartlearn-edu/moodle-local_enrolduedate/issues",
+        "source": "https://github.com/Smartlearn-edu/moodle-local_enrolduedate"
+    },
+    "require": {
+        "composer/installers": "^1.0 || ^2.0"
+    },
+    "extra": {
+        "installer-name": "enrolduedate"
+    }
+}

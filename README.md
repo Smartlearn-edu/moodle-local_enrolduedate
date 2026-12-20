@@ -31,7 +31,7 @@ A Moodle local plugin that calculates personalised per-student activity dates (o
 
 ## Requirements
 
-- **Moodle**: 4.1 LTS – 5.2 (`$plugin->requires = 2022112800`, `$plugin->supported = [401, 502]`)
+- **Moodle**: 4.1 LTS – 5.3 (`$plugin->requires = 2022112800`, `$plugin->supported = [401, 503]`)
 - **PHP**: 8.0+ (tested on PHP 8.4)
 - **Supported Activity Modules**:
   - Assignment (`mod_assign`, excluding team/group submissions) — `allowsubmissionsfromdate`, `duedate`, `cutoffdate`

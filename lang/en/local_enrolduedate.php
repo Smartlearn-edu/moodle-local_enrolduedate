@@ -42,8 +42,7 @@ $string['col_studentstatus'] = 'Status';
 $string['col_trigger'] = 'Trigger';
 $string['coursemanagement_heading'] = 'Relative due dates';
 $string['coursesettings_enrolanchormode'] = 'Course enrolment anchor policy';
-$string['coursesettings_enrolanchormode_help'] = 'Determines which timestamp acts as day zero for enrolment-triggered rules '
-    . 'in this course when a student has multiple enrolments or enrolled before the course start date.';
+$string['coursesettings_enrolanchormode_help'] = 'Determines which timestamp acts as day zero for enrolment-triggered rules  in this course when a student has multiple enrolments or enrolled before the course start date.';
 $string['coursesettings_heading'] = 'Course anchor settings';
 $string['coursesettings_recalculateonupdate'] = 'Recalculate active enrolment-based rules immediately';
 $string['coursesettings_saved'] = 'Course anchor settings saved.';
@@ -58,23 +57,18 @@ $string['enrolduedate_cutoff_help'] = 'Optional relative duration after the anch
 $string['enrolduedate_due'] = 'Due date offset';
 $string['enrolduedate_due_help'] = 'Relative duration after the student anchor timestamp when the activity is due / closes.';
 $string['enrolduedate_enabled'] = 'Enable relative due dates';
-$string['enrolduedate_enabled_help'] = 'When enabled, standard fixed activity dates are cleared and personalised '
-    . 'per-student user overrides are calculated from each student anchor timestamp.';
+$string['enrolduedate_enabled_help'] = 'When enabled, standard fixed activity dates are cleared and personalised  per-student user overrides are calculated from each student anchor timestamp.';
 $string['enrolduedate_gradepenalty'] = 'Apply late submission grade penalties';
-$string['enrolduedate_gradepenalty_help'] = 'Controls Moodle grade penalties for late submissions when fixed assignment '
-    . 'due dates are replaced by relative per-student overrides.';
+$string['enrolduedate_gradepenalty_help'] = 'Controls Moodle grade penalties for late submissions when fixed assignment  due dates are replaced by relative per-student overrides.';
 $string['enrolduedate_open'] = 'Allow submissions / open from offset';
-$string['enrolduedate_open_help'] = 'Optional relative delay after the anchor timestamp before the student can access or submit. '
-    . 'A zero offset grants immediate access at the anchor timestamp.';
+$string['enrolduedate_open_help'] = 'Optional relative delay after the anchor timestamp before the student can access or submit.  A zero offset grants immediate access at the anchor timestamp.';
 $string['enrolduedate_refcmid'] = 'Reference activity';
 $string['enrolduedate_refcmid_help'] = 'Select the prerequisite activity whose completion or view unlocks this activity.';
 $string['enrolduedate_refcmid_select'] = 'Choose a reference activity...';
 $string['enrolduedate_restrictuntiltriggered'] = 'Restrict access until reference activity trigger is met';
-$string['enrolduedate_restrictuntiltriggered_help'] = 'Automatically manages a completion access restriction on this '
-    . 'activity so students cannot access it before triggering their personal anchor.';
+$string['enrolduedate_restrictuntiltriggered_help'] = 'Automatically manages a completion access restriction on this  activity so students cannot access it before triggering their personal anchor.';
 $string['enrolduedate_snapmode'] = 'Time-of-day snapping';
-$string['enrolduedate_snapmode_help'] = 'End-of-day snapping aligns day/week deadlines to 23:59 in each student\'s profile '
-    . 'timezone (and positive open delays to 00:00). Exact mode keeps the exact time of day of the anchor.';
+$string['enrolduedate_snapmode_help'] = 'End-of-day snapping aligns day/week deadlines to 23:59 in each student\'s profile  timezone (and positive open delays to 00:00). Exact mode keeps the exact time of day of the anchor.';
 $string['enrolduedate_triggertype'] = 'Anchor trigger event';
 $string['enrolduedate_triggertype_help'] = 'Choose what student event starts the relative due date clock for this activity.';
 $string['enrolduedateheader'] = 'Relative due dates';
@@ -103,10 +97,12 @@ $string['nostudentrecords'] = 'No student relative due date records match the se
 $string['notification_cutoff_line'] = 'Cut-off date: {$a}';
 $string['notification_due_line'] = 'Due date: {$a}';
 $string['notification_open_line'] = 'Opens: {$a}';
-$string['notification_unlocked_body'] = 'Hello {$a->firstname},' . "\n\n"
-    . 'Your personalised schedule for "{$a->activityname}" in {$a->coursename} is now active:' . "\n"
-    . '{$a->dates}' . "\n\n"
-    . 'View activity: {$a->url}';
+$string['notification_unlocked_body'] = 'Hello {$a->firstname},
+
+Your personalised schedule for "{$a->activityname}" in {$a->coursename} is now active:
+{$a->dates}
+
+View activity: {$a->url}';
 $string['notification_unlocked_small'] = 'Due date unlocked for {$a->activityname}: {$a->duedate}';
 $string['notification_unlocked_subject'] = '{$a->coursename}: Personalised due date set for {$a->activityname}';
 $string['notset'] = '—';
@@ -114,8 +110,7 @@ $string['offset_cutoff_short'] = 'Cut-off: +{$a->value} {$a->unit}';
 $string['offset_due_short'] = 'Due: +{$a->value} {$a->unit}';
 $string['offset_open_short'] = 'Open: +{$a->value} {$a->unit}';
 $string['pluginname'] = 'Relative due dates';
-$string['privacy:metadata:local_enrolduedate_applied'] = 'Stores computed relative dates, anchor timestamps, override links, '
-    . 'and lock states per student.';
+$string['privacy:metadata:local_enrolduedate_applied'] = 'Stores computed relative dates, anchor timestamps, override links,  and lock states per student.';
 $string['privacy:metadata:local_enrolduedate_applied:anchortime'] = 'Resolved anchor Unix timestamp for the student.';
 $string['privacy:metadata:local_enrolduedate_applied:cmid'] = 'Target course module ID.';
 $string['privacy:metadata:local_enrolduedate_applied:computedcutoff'] = 'Computed cut-off timestamp written to the override.';
@@ -142,26 +137,20 @@ $string['privacy:path:coursesettings'] = 'Relative due dates course settings';
 $string['privacy:path:rules'] = 'Relative due dates activity rules';
 $string['privacy:path:studentdates'] = 'Relative due dates student records';
 $string['recalculate_completed'] = 'Relative due dates recalculated ({$a} student records processed).';
-$string['recalculate_queued'] = 'Recalculation has been queued as a background task because this course exceeds '
-    . 'the inline sync threshold.';
-$string['relativedatesmodewarning'] = 'Moodle core experimental "Relative dates mode" is enabled in this course. '
-    . 'Using both relative systems simultaneously is discouraged.';
+$string['recalculate_queued'] = 'Recalculation has been queued as a background task because this course exceeds  the inline sync threshold.';
+$string['relativedatesmodewarning'] = 'Moodle core experimental "Relative dates mode" is enabled in this course.  Using both relative systems simultaneously is discouraged.';
 $string['rulestatus_active'] = 'Active';
 $string['rulestatus_broken_ref'] = 'Broken reference';
 $string['rulestatus_disabled'] = 'Disabled';
 $string['rulestable_heading'] = 'Configured activity rules';
 $string['setting_defaultenrolanchormode'] = 'Default course enrolment anchor';
-$string['setting_defaultenrolanchormode_desc'] = 'Default strategy used to determine a student\'s enrolment anchor timestamp '
-    . 'when a course has not configured its own setting.';
+$string['setting_defaultenrolanchormode_desc'] = 'Default strategy used to determine a student\'s enrolment anchor timestamp  when a course has not configured its own setting.';
 $string['setting_defaultsnapmode'] = 'Default time-of-day snapping';
-$string['setting_defaultsnapmode_desc'] = 'Default snapping behaviour preselected when teachers enable relative due dates '
-    . 'on a new activity.';
+$string['setting_defaultsnapmode_desc'] = 'Default snapping behaviour preselected when teachers enable relative due dates  on a new activity.';
 $string['setting_enablenotifications'] = 'Send due date unlocked notifications';
-$string['setting_enablenotifications_desc'] = 'Notify students via Moodle messaging when completing or viewing a prerequisite '
-    . 'activity unlocks a personalised activity due date.';
+$string['setting_enablenotifications_desc'] = 'Notify students via Moodle messaging when completing or viewing a prerequisite  activity unlocks a personalised activity due date.';
 $string['setting_syncthreshold'] = 'Inline sync student threshold';
-$string['setting_syncthreshold_desc'] = 'Maximum number of eligible students synced inline when saving an activity rule. '
-    . 'Larger courses automatically queue an adhoc background task.';
+$string['setting_syncthreshold_desc'] = 'Maximum number of eligible students synced inline when saving an activity rule.  Larger courses automatically queue an adhoc background task.';
 $string['snapmode_endofday'] = 'End of day (23:59 in student timezone)';
 $string['snapmode_exact'] = 'Exact time from anchor';
 $string['status_applied'] = 'Applied';
